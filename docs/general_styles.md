@@ -281,7 +281,7 @@ Additionally, styler rewrites some `Enum` functions inside `assert`
 
 ## Duration Pair Shrinking
 
-For `to_timeout` and `DateTime.shift`: 
+For `to_timeout` and `DateTime.shift`:
 
 - rewrites plural units to singular (plurals are invalid values and runtime errors, but they're oh-so-natural to write)
 - steps units up to the next level
@@ -305,4 +305,18 @@ to_timeout(minute: 2)
 to_timeout(hours: 24 * 1, seconds: 60 * 4)
 # styled
 to_timeout(day: 1, minute: 4)
+```
+
+## Named Function Captures
+
+Rewrites to name/arity form when a capture only forwards its arguments to a named function:
+
+```elixir
+# Before
+Enum.map(items, &Module.transform(&1))
+Enum.reduce(sets, &MapSet.union(&1, &2))
+
+# Styled
+Enum.map(items, &Module.transform/1)
+Enum.reduce(sets, &MapSet.union/2)
 ```
