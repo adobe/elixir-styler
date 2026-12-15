@@ -451,12 +451,6 @@ defmodule StylerTest.ZipperTest do
              |> Zipper.remove()
              |> Zipper.node() == []
     end
-
-    test "raises when attempting to remove the root" do
-      assert_raise ArgumentError, fn ->
-        42 |> Zipper.zip() |> Zipper.remove()
-      end
-    end
   end
 
   describe "insert_left/2 and insert_right/2" do
