@@ -29,7 +29,7 @@ defmodule Styler.Style.CommentDirectives do
         found =
           Zipper.find(zipper, fn node ->
             node_line = Style.meta(node)[:line] || -1
-            node_line >= line
+            node_line > line
           end)
 
         if found do
