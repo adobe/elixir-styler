@@ -475,4 +475,112 @@ defmodule Styler.Style.SingleNodeTest do
       assert_style "to_timeout(whatever)"
     end
   end
+
+  describe "named function captures" do
+    test "rewrites local and remote forwarding captures" do
+      assert_style "Enum.map(items, &transform(&1))", "Enum.map(items, &transform/1)"
+      assert_style "Enum.map(items, &Map.from_struct(&1))", "Enum.map(items, &Map.from_struct/1)"
+      assert_style "Enum.reduce(sets, &MapSet.union(&1, &2))", "Enum.reduce(sets, &MapSet.union/2)"
+      assert_style "&combine(&1, &2, &3)", "&combine/3"
+      assert_style "&valid?(&1)", "&valid?/1"
+      assert_style "&fetch!(&1)", "&fetch!/1"
+      assert_style "&is_nil(&1)", "&is_nil/1"
+      assert_style "&String.starts_with?(&1, &2)", "&String.starts_with?/2"
+    end
+
+    test "handles static module expressions" do
+      assert_style "&__MODULE__.transform(&1)", "&__MODULE__.transform/1"
+      assert_style "&__MODULE__.Nested.transform(&1)", "&__MODULE__.Nested.transform/1"
+      assert_style "&@backend.transform(&1)", "&@backend.transform/1"
+      assert_style "&:erlang.atom_to_binary(&1)", "&:erlang.atom_to_binary/1"
+    end
+
+    test "handles parenthesized and multi-line captures" do
+      assert_style "&(transform(&1))", "&transform/1"
+
+      assert_style(
+        """
+        Enum.map(items, &SomeModule.transform(
+          &1
+        ))
+        """,
+        "Enum.map(items, &SomeModule.transform/1)"
+      )
+    end
+
+    test "leaves existing named captures unchanged" do
+      assert_style "&transform/1"
+      assert_style "&Map.from_struct/1"
+      assert_style "&Timex.now/1"
+      assert_style "&Timex.now/0"
+      assert_style "&Timex.now(&1)", "&Timex.now/1"
+    end
+
+    test "does not confuse division expressions with named captures" do
+      assert_style "&(&1 / Timex.now())", "&(&1 / DateTime.utc_now())"
+    end
+
+    test "uses named captures after pipe normalization" do
+      assert_style "&(&1 |> transform())", "&transform/1"
+    end
+
+    test "preserves larger expressions and bound, reordered, repeated or transformed arguments" do
+      assert_style "&Repo.reload!(&1).index"
+      assert_style "&Map.put(&1, :key, &2)"
+      assert_style "&combine(&2, &1)"
+      assert_style "&combine(&1, &1)"
+      assert_style "&transform(&2)"
+      assert_style "&transform(&1 + 1)"
+      assert_style "&{&1, &2}"
+      assert_style "&(&1 + &2)"
+      assert_style "&Kernel.+(&1, &2)"
+      assert_style "&transform(Map.get(&1, :id))"
+      assert_style "&unquote(&1)"
+    end
+
+    test "leaves anonymous functions and dynamic module expressions unchanged" do
+      assert_style "&callback.(&1)"
+      assert_style "&get_module().transform(&1)"
+      assert_style "&module.transform(&1)"
+      assert_style "fn value -> transform(value) end"
+    end
+
+    test "preserves surrounding comments" do
+      assert_style(
+        """
+        # Transform each item.
+        Enum.map(items, &transform(&1)) # Keep this explanation.
+        """,
+        """
+        # Transform each item.
+        # Keep this explanation.
+        Enum.map(items, &transform/1)
+        """
+      )
+    end
+
+    test "preserves comments inside multi-line captures" do
+      assert_style(
+        """
+        Enum.map(items, &SomeModule.transform(
+          # Keep this explanation.
+          &1
+        ))
+        """,
+        """
+        # Keep this explanation.
+        Enum.map(items, &SomeModule.transform/1)
+        """
+      )
+    end
+
+    test "leaves capture examples in strings and comments unchanged" do
+      assert_style ~s|"&transform(&1)"|
+
+      assert_style """
+      # &transform(&1)
+      :ok
+      """
+    end
+  end
 end

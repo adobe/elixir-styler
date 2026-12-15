@@ -410,10 +410,12 @@ defmodule Styler.Style.Blocks do
     end
   end
 
-  defp organize_if(zipper, {_, meta, _} = head, {do_kw, do_body}, {else_kw, else_body}, ctx) do
+  defp organize_if({{_, block_meta, _}, _} = zipper, {_, meta, _} = head, {do_kw, do_body}, {else_kw, else_body}, ctx) do
     head_line = meta[:line]
 
-    {[do_body, else_body], comments} = Style.order_line_meta_and_comments([do_body, else_body], ctx.comments, head_line)
+    {leading_comments, body_comments} = Enum.split_while(ctx.comments, &(&1.line <= block_meta[:line]))
+    {[do_body, else_body], comments} = Style.order_line_meta_and_comments([do_body, else_body], body_comments, head_line)
+    comments = leading_comments ++ comments
 
     else_line = Style.max_line(do_body)
     end_line = Style.max_line(else_body) + 1

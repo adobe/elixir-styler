@@ -35,7 +35,53 @@ defmodule Styler.Style.SingleNode do
   def run({{:|>, _, [_, {{:., _, [{:__aliases__, _, [:Timex]}, :now]}, _, []}]}, _} = zipper, ctx),
     do: {:skip, zipper, ctx}
 
+  # A named capture’s function reference isn’t a zero-arity function call.
+  def run({{:&, _, [{:/, _, [{name, _, context}, {:__block__, _, [arity]}]}]}, _} = zipper, ctx)
+      when is_atom(name) and is_atom(context) and is_integer(arity), do: {:skip, zipper, ctx}
+
+  def run({{:&, _, [{:/, _, [{{:., _, [_, name]}, _, []}, {:__block__, _, [arity]}]}]}, _} = zipper, ctx)
+      when is_atom(name) and is_integer(arity), do: {:skip, zipper, ctx}
+
+  def run({{:&, capture_meta, [{_, call_meta, _}]} = node, meta} = zipper, ctx) do
+    case style(node) do
+      ^node ->
+        {:cont, zipper, ctx}
+
+      styled ->
+        line = capture_meta[:line]
+        closing_line = get_in(call_meta, [:parens, :closing, :line]) || get_in(call_meta, [:closing, :line]) || line
+
+        comments =
+          if line == closing_line,
+            do: ctx.comments,
+            else: Styler.Style.displace_comments(ctx.comments, line..closing_line)
+
+        {:skip, {styled, meta}, %{ctx | comments: comments}}
+    end
+  end
+
   def run({node, meta}, ctx), do: {:cont, {style(node), meta}, ctx}
+
+  # &fun(&1, &2) => &fun/2
+  defp style({:&, meta, [{target, call_meta, args}]} = node) when is_list(args) and args != [] do
+    arity = length(args)
+
+    forwarding? =
+      args
+      |> Enum.with_index(1)
+      |> Enum.all?(fn
+        {{:&, _, [index]}, index} -> true
+        _ -> false
+      end)
+
+    if function = forwarding? && capture_function(target, call_meta, arity) do
+      line = meta[:line]
+      arity_literal = {:__block__, [line: line, token: Integer.to_string(arity)], [arity]}
+      {:&, meta, [{:/, [line: line], [Styler.Style.set_line(function, line), arity_literal]}]}
+    else
+      node
+    end
+  end
 
   defp style({:assert, meta, [{:!=, _, [x, {:__block__, _, [nil]}]}]}), do: style({:assert, meta, [x]})
   # refute nilly -> assert
@@ -258,6 +304,26 @@ defmodule Styler.Style.SingleNode do
   defp style({:to_timeout, m, [[_ | _] = args]}), do: {:to_timeout, m, [Enum.map(args, &shrink_duration/1)]}
 
   defp style(node), do: node
+
+  defp capture_function(name, meta, arity) when is_atom(name) do
+    if !(Macro.operator?(name, arity) or Macro.special_form?(name, arity)),
+      do: {name, Keyword.take(meta, [:line]), nil}
+  end
+
+  defp capture_function({:., meta, [module, name]}, call_meta, arity) when is_atom(name) do
+    if static_module?(module) and not Macro.operator?(name, arity) do
+      {{:., meta, [module, name]}, [no_parens: true, line: call_meta[:line]], []}
+    end
+  end
+
+  defp capture_function(_, _, _), do: nil
+
+  defp static_module?(module) when is_atom(module), do: true
+  defp static_module?({:__block__, _, [module]}) when is_atom(module), do: true
+  defp static_module?({:__MODULE__, _, _}), do: true
+  defp static_module?({:__aliases__, _, parts}), do: Enum.all?(parts, &(is_atom(&1) or match?({:__MODULE__, _, _}, &1)))
+  defp static_module?({:@, _, [{name, _, context}]}) when is_atom(name) and is_atom(context), do: true
+  defp static_module?(_), do: false
 
   defp duration_step(:day), do: {:day, 7, :week}
   defp duration_step(:days), do: {:day, 7, :week}
