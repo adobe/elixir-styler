@@ -5,11 +5,16 @@ they can and will change without that change being reflected in Styler's semanti
 
 ## main
 
+### Fixes
+
+- don't swap double-variable captures (`a = b ->`) (#258, h/t @kguzek)
+- (elixir 1.20+) fix if-block comment regression
+
 ## 1.12.2
 
 ### Fixes
 
-- also leave piped versions of the shift + microsecond bug alone (`|> DateTime.add(val, :microsecond)` (#256, h/t @zvlasic)
+- also leave piped versions of the shift + microsecond bug alone `|> DateTime.add(val, :microsecond)` (#256, h/t @zvlasic)
 
 ## 1.12.1
 

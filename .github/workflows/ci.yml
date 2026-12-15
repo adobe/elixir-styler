@@ -9,19 +9,26 @@ jobs:
     name: Ex${{matrix.elixir}}/OTP${{matrix.otp}}
     strategy:
       matrix:
-        elixir: ["1.15.8", "1.16.3", "1.17.3", "1.18.2"]
-        otp: ["25.3.2", "26.2.5", "27.2.4"]
-        exclude:
+        include:
           - elixir: "1.15.8"
-            otp: "27.2.4"
+            otp: "26.2.5"
           - elixir: "1.16.3"
+            otp: "26.2.5"
+          - elixir: "1.17.3"
             otp: "27.2.4"
+          - elixir: "1.18.2"
+            otp: "27.2.4"
+          - elixir: "1.19.5"
+            otp: "28.4"
+          - elixir: "1.20.3"
+            otp: "29.0.2"
     steps:
       - uses: actions/checkout@v4
       - uses: erlef/setup-beam@v1
         with:
           otp-version: ${{matrix.otp}}
           elixir-version: ${{matrix.elixir}}
+          version-type: strict
       - run: mix deps.get
       - run: mix compile --warnings-as-errors
       - run: mix test
