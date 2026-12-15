@@ -170,7 +170,7 @@ defmodule Styler.Style do
     {directive, updated_meta, children}
   end
 
-  def first_line({:__block__, m, children}), do: m[:line] || first_line(children)
+  def first_line({:__block__, m, children}), do: first_line(children) || m[:line]
   def first_line({a, b}), do: first_line(a) || first_line(b)
   def first_line([a | _]), do: first_line(a)
   def first_line(node), do: meta(node)[:line]
