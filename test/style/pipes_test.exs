@@ -699,6 +699,23 @@ defmodule Styler.Style.PipesTest do
           """
         )
       end
+
+      assert_style(
+        """
+        a
+        |> Enum.filter(fn x ->
+          # comment
+          x
+        end)
+        |> Enum.count()
+        """,
+        """
+        Enum.count(a, fn x ->
+          # comment
+          x
+        end)
+        """
+      )
     end
 
     test "Stream.{each/map}/Stream.run" do

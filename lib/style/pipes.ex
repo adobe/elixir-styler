@@ -365,7 +365,8 @@ defmodule Styler.Style.Pipes do
            {{:., _, [{_, _, [:Enum]}, :count]} = count, _, []}
          )
        )
-       when mod in @enum, do: {:|>, pm, [lhs, {count, meta, [filterer]}]}
+       when mod in @enum,
+       do: {:|>, pm, [lhs, {Style.set_line(count, meta[:line]), meta, [filterer]}]}
 
   # `lhs |> Stream.map(fun) |> Stream.run()` => `lhs |> Enum.each(fun)`
   # `lhs |> Stream.each(fun) |> Stream.run()` => `lhs |> Enum.each(fun)`
@@ -389,7 +390,7 @@ defmodule Styler.Style.Pipes do
          )
        )
        when mod in @enum,
-       do: {:|>, pm, [lhs, {{:., dm, [enum, :map_join]}, em, Style.set_line(join_args, dm[:line]) ++ map_args}]}
+       do: {:|>, pm, [lhs, {{:., dm, [Style.set_line(enum, dm[:line]), :map_join]}, em, Style.set_line(join_args, dm[:line]) ++ map_args}]}
 
   # `lhs |> Enum.map(mapper) |> Enum.into(empty_map)` => `lhs |> Map.new(mapper)`
   # or
