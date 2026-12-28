@@ -151,7 +151,7 @@ Req.head(foo, opts)
 
 ### Unpiping Single Pipes
 
-Styler rewrites pipechains with a single pipe to be function calls. Notably, this rule combined with the optimizations rewrites above means some chains with more than one pipe will also become function calls.
+Styler rewrites pipechains with a single pipe to be function calls. Notably, this rule combined with the optimization rewrites above means some chains with more than one pipe will also become function calls.
 
 ```elixir
 foo = bar |> baz()

@@ -12,10 +12,10 @@ Styler is an Elixir formatter plugin that goes beyond formatting by rewriting yo
 
 Styler fixes a plethora of Elixir style and optimization issues automatically as part of mix format.
 
-The fastest way to see what all it can do you for you is to just try it out in your codebase... but here's a list of a few features to help you decide if you're interested in Styler:
+The fastest way to see what all it can do for you is to just try it out in your codebase... but here's a list of a few features to help you decide if you're interested in Styler:
 
 - sorts and organizes `import`,`alias`,`require` and other module directives
-- automatically creates aliases for repeatedly referenced modules names (_"alias lifting"_) and makes sure aliases you've defined are being used
+- automatically creates aliases for repeatedly referenced module names (_"alias lifting"_) and makes sure aliases you've defined are being used
 - keeps lists, sigils, and even arbitrary code sorted with the `# styler:sort` comment directive
 - optimizes pipe chains for readability and performance
 - rewrites deprecated Elixir standard library code, speeding adoption of new releases
@@ -87,7 +87,7 @@ Styler can be configured in your `.formatter.exs` file
 
 Styler [will not add configuration](https://github.com/adobe/elixir-styler/pull/127#issuecomment-1912242143) for ad-hoc enabling/disabling of rewrites. Sorry!
 
-However, Smartrent has a fork of Styler named [Quokka](https://github.com/smartrent/quokka) that allows for finegrained control of Styler. Maybe it's what you're looking for. If not, you can always fork it or Styler as a starting point for your own tool!
+However, Smartrent has a fork of Styler named [Quokka](https://github.com/smartrent/quokka) that allows for fine-grained control of Styler. Maybe it's what you're looking for. If not, you can always fork it or Styler as a starting point for your own tool!
 
 Ultimately Styler is @adobe's internal tool that we're happy to share with the world. We're delighted if you like it as is, and just as excited if it's a starting point for you to make something even better for yourself.
 
@@ -97,7 +97,7 @@ While Styler endeavors to never purposefully create bugs, some of its rewrites c
 
 It goes without saying, but look over any changes Styler writes before committing to main.
 
-A simple example of a way Styler rewrite can introduce a bug is the following case statement:
+A simple example of a way a Styler rewrite can introduce a bug is the following case statement:
 
 ```elixir
 # Before: this case statement...

@@ -29,7 +29,7 @@ defmodule Styler.Style.ModuleDirectives do
 
   ### Strict Layout
 
-  Modules directives are sorted into the following order:
+  Module directives are sorted into the following order:
 
     * `@shortdoc`
     * `@moduledoc`
@@ -483,7 +483,7 @@ defmodule Styler.Style.ModuleDirectives do
     %{acc | require: requires, nondirectives: nondirectives}
   end
 
-  # applies the aliases withi `to_as` across the given ast
+  # applies the aliases with `to_as` across the given ast
   # alias_env is used to expand partial aliases
   defp apply_aliases(ast, to_as, alias_env) do
     ast

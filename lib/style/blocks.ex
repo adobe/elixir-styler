@@ -349,7 +349,7 @@ defmodule Styler.Style.Blocks do
 
       :error ->
         # this is a very sad case, where the `with` is an arg to a function or the rhs of an assignment.
-        # for now, just hacking a block with parens where the with use to be
+        # for now, just hacking a block with parens where the `with` used to be
         # x = with a, b, c, do: d
         # =>
         # x =

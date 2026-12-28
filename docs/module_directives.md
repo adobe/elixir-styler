@@ -1,6 +1,6 @@
 ## Directive Organization
 
-Modules directives are sorted into the following order:
+Module directives are sorted into the following order:
 
 * `@shortdoc`
 * `@moduledoc` (adds `@moduledoc false`)

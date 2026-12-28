@@ -231,7 +231,7 @@ defmodule Styler.Style do
   def comments_for_node(node, comments), do: comments_for_lines(comments, first_line(node), max_line(node))
 
   @doc """
-  Gets all comments in range start_line..last_line, and any comments immediately before start_line.s
+  Gets all comments in range start_line..last_line, and any comments immediately before start_line.
 
     1. code
     2. # a

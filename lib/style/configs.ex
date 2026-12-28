@@ -15,7 +15,7 @@ defmodule Styler.Style.Configs do
   - ordering is done only within immediate-sibling config statements
   - assignments are moved above the configuration blocks
   - any non `config/2,3` or assignment (`=/2`) calls mark the end of a sorting block.
-    this is support having conditional blocks (`if/case/cond`) and `import_config` stanzas between blocks
+    this is to support having conditional blocks (`if/case/cond`) and `import_config` stanzas between blocks
 
   ### Breakages
 
@@ -37,7 +37,7 @@ defmodule Styler.Style.Configs do
 
   **Fix**
 
-  The reason Styler sorts configuration is to help you noticed these duplicated configuration stanzas.
+  The reason Styler sorts configuration is to help you notice these duplicated configuration stanzas.
   Delete the duplicative/erroneous stanza and life will be good.
   """
 
@@ -48,7 +48,7 @@ defmodule Styler.Style.Configs do
   end
 
   def run({{:config, cfm, [_, _ | _]} = config, zm}, %{mix_config?: true, comments: comments} = ctx) do
-    # all of these list are reversed due to the reduce
+    # all of these lists are reversed due to the reduce
     {configs, assignments, rest} = accumulate(zm.r, [], [])
 
     configs =
@@ -77,7 +77,7 @@ defmodule Styler.Style.Configs do
         first_line = min(List.first(node_comments)[:line] || cfm[:line], cfm[:line])
 
         # Sorting and re-spacing can make the block taller (config groups gain blank lines between them).
-        # reodering means the block can grow past `rest` and its comments, causing the comments for `rest` to get sucked up into our block.
+        # reordering means the block can grow past `rest` and its comments, causing the comments for `rest` to get sucked up into our block.
         max_before_ordering = [config | configs ++ assignments] |> Enum.map(&Style.max_line/1) |> Enum.max()
         {block_comments, tail_comments} = Enum.split_while(comments, &(&1.line <= max_before_ordering))
 

@@ -73,7 +73,7 @@ Enum.zip(list)
 
 ### `unless`
 
-This is covered by the Elixir Formatter with the `--migrate` flag, but Styler brings the same transformation to codebases on earlier versions of Elixir, and insures future uses are automatically rewritten without relying on the flag.
+This is covered by the Elixir Formatter with the `--migrate` flag, but Styler brings the same transformation to codebases on earlier versions of Elixir, and ensures future uses are automatically rewritten without relying on the flag.
 
 Rewrite `unless x` to `if !x`
 

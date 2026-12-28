@@ -73,7 +73,7 @@ defmodule Styler.Style.Deprecations do
     defp style({:|>, pm, [lhs, {{:., _, [{:__aliases__, _, [:DateTime]}, :add]} = fun, funm, args}]}) do
       {fun, funm, [:pad | args]} = style({fun, funm, [:pad | args]})
       # on rewrite failure, noting that this is a piped `add` will keep us from incorrectly rewriting it
-      # as its non-piped versino when we visit it directly
+      # as its non-piped version when we visit it directly
       {:|>, pm, [lhs, {fun, [{:_styler_piped, true} | funm], args}]}
     end
 

@@ -294,7 +294,7 @@ end
 
 ### Remove redundant final clause
 
-If the pattern of the final clause of the head is also the `with` statements `do` body, styler nixes the final match and makes the right hand side of the clause into the do body.
+If the pattern of the final clause of the head is also the `with` statement's `do` body, styler nixes the final match and makes the right hand side of the clause into the do body.
 
 ```elixir
 # Given

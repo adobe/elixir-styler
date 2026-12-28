@@ -1,4 +1,4 @@
-Comment Directives are a Styler feature that let you instruct Styler to do maintain additional formatting via comments.
+Comment Directives are a Styler feature that let you instruct Styler to maintain additional formatting via comments.
 
 The plural in the name is optimistic as there's currently only one, but who knows
 
@@ -16,7 +16,7 @@ Styler knows how to sort the following things:
 - keyword shapes (structs, maps, and keywords)
 
 Since you can't have comments in arbitrary places when using Elixir's formatter,
-Styler will apply those sorts when they're on the righthand side fo the following operators:
+Styler will apply those sorts when they're on the righthand side of the following operators:
 
 - module directives (eg `@my_dir ~w(a list of things)`)
 - assignments (eg `x = ~w(a list again)`)

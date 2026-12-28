@@ -34,7 +34,7 @@ defmodule Styler.AliasEnv do
   defp define(env, modules, as), do: Map.put(env, as, expand(env, modules))
 
   @doc """
-  Lengthens an alias to its full name, if its first name is defined in the environment"
+  Lengthens an alias to its full name, if its first name is defined in the environment
 
   Useful for transforming the ast for code like:
 
